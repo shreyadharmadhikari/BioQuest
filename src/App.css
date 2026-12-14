@@ -1,0 +1,11 @@
+body {
+  font-family: var(--font-family-normal);
+  font-size: clamp(0.95rem, 0.9rem + 0.3vw, 1.02rem);
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  body {
+    font-size: 13px;
+  }
+}

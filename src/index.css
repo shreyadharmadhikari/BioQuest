@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-text-green: #025a02;
+  --color-forest-green: oklch(55.226% 0.16564 140.403);
+  --color-theme-2: #f0fd7d33;
+  --color-light-green-theme: #ddf1c9;
+  --background-image-gradient-primary: linear-gradient(
+    0deg,
+    #025a02 40%,
+    #038003 60%,
+    #09be09e0 100%
+  );
+
+  --background-image-gradient-second: linear-gradient(
+    45deg,
+    #025a02 40%,
+    #038003 70%,
+    #09be09e0 100%
+  );
+
+  --font-title: "Agbalumo", system-ui;
+  --font-fancy: "Tomorrow", sans-serif;
+  --font-size-regular: 1.05rem;
+  --font-color-normal: var(--color-zinc-950);
+  --font-family-normal: var(--font-sans);
+}
+
+/* Normal cursor over the map */
+.leaflet-container {
+  cursor: default;
+}
+
+/* Show pointer over individual interactive features */
+.leaflet-interactive {
+  cursor: pointer !important;
+}
+
+/* Show grabbing cursor while dragging */
+.leaflet-container.leaflet-drag-target {
+  cursor: grabbing;
+}
