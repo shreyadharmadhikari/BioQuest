@@ -12,6 +12,8 @@ import { SearchSpeciesByName } from "../services/fetchData";
 
 import { GetVernacularName } from "../services/fetchData";
 
+import SearchSpecies from "./SearchSpecies";
+
 import mammalLogo from "../assets/mammals_category_logo.png";
 import birdsLogo from "../assets/birds_category_logo.png";
 import reptilesLogo from "../assets/reptiles_category_logo.png";
@@ -26,6 +28,8 @@ export default function Explore() {
   const [speciesData, setSpeciesData] = useState([]);
   const [imagesData, setImagesData] = useState([]);
   const [vernacularNames, setVernacularNames] = useState([]);
+  const [searchInput, setSearchInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const navigate = useNavigate();
 
@@ -133,6 +137,58 @@ export default function Explore() {
     }
   }, [speciesData]);
 
+  console.log(searchTerm);
+
+  if (searchTerm !== "") {
+    return (
+      <>
+        <div className="mt-4 pt-2 text-center justify-start">
+          <h1 className="text-forest-green text-3xl md:text-4xl font-semibold font-family-normal">
+            Explore the Living World.
+          </h1>
+          <p className="text-primary-text-green font-family-normal-normal text-[1rem] py-1">
+            From the tiniest organisms to Earth's most magnificent wildlife,
+            discover the incredible diversity of life on our planet.
+          </p>
+        </div>
+        <div className="flex justify-center items-center gap-2 w-5/6 md:w-3/4 lg:w-1/2 h-fit relative mx-auto my-4 justify-start mb-auto">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth="1.5"
+            stroke="currentColor"
+            className="absolute left-2 top-3 size-5 stroke-2 stroke-zinc-400"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+            />
+          </svg>
+
+          <input
+            type="search"
+            name="search-species"
+            value={searchInput}
+            id="search-species"
+            className="bg-white w-full text-[1.1rem] border-zinc-300 border pl-[40px] py-2.5 rounded-xl placeholder-zinc-400 focus:border-1 focus:outline-1 focus:outline-zinc-300"
+            placeholder="Search species by common or scientific name..."
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+
+          <button
+            className="bg-forest-green text-white px-3.5 py-2.5 text-[1.1rem] rounded-xl cursor-pointer hover:bg-primary-text-green"
+            onClick={() => setSearchTerm(searchInput)}
+          >
+            Search
+          </button>
+        </div>
+        <SearchSpecies searchQueryString={searchTerm} loadOffset={0} />
+      </>
+    );
+  }
+
   {
     if (
       speciesData.length === featuredSpecies.length &&
@@ -170,12 +226,17 @@ export default function Explore() {
               <input
                 type="search"
                 name="search-species"
+                value={searchInput}
                 id="search-species"
                 className="bg-white w-full text-[1.1rem] border-zinc-300 border pl-[40px] py-2.5 rounded-xl placeholder-zinc-400 focus:border-1 focus:outline-1 focus:outline-zinc-300"
                 placeholder="Search species by common or scientific name..."
+                onChange={(e) => setSearchInput(e.target.value)}
               />
 
-              <button className="bg-forest-green text-white px-3.5 py-2.5 text-[1.1rem] rounded-xl cursor-pointer hover:bg-primary-text-green">
+              <button
+                className="bg-forest-green text-white px-3.5 py-2.5 text-[1.1rem] rounded-xl cursor-pointer hover:bg-primary-text-green"
+                onClick={() => setSearchTerm(searchInput)}
+              >
                 Search
               </button>
             </div>
@@ -189,14 +250,14 @@ export default function Explore() {
                   onClick={() => {
                     handleFetchByCategory(359);
                   }}
-                  className="bg-white  border border-olive-200 hover:cursor-pointer hover:bg-light-green-theme hover:shadow-2xl rounded-2xl shadow-sm shadow-olive-200/75 py-3 flex flex-col  justify-center gap-x-2 items-center"
+                  className="bg-white border border-olive-200 hover:cursor-pointer hover:bg-light-green-theme hover:shadow-2xl rounded-2xl shadow-sm shadow-olive-200/75 py-3 flex flex-col justify-center gap-x-2 items-center"
                 >
                   <img
                     src={mammalLogo}
                     alt="Mammals Category"
                     className="w-11 h-11"
                   />
-                  <p className="inline text-sm md:text-xl text-primary-text-green font-fancy ">
+                  <p className="inline text-[clamp(0.8rem,2.4vw,1.25rem)] leading-tight text-center px-1 text-primary-text-green font-fancy">
                     Mammals
                   </p>
                 </div>
@@ -211,7 +272,7 @@ export default function Explore() {
                     alt="Birds Category"
                     className="w-11 h-11"
                   />
-                  <p className="inline  text-sm md:text-xl text-primary-text-green font-fancy ">
+                  <p className="inline text-[clamp(0.8rem,2.4vw,1.25rem)] leading-tight text-center px-1 text-primary-text-green font-fancy">
                     Birds
                   </p>
                 </div>
@@ -226,7 +287,7 @@ export default function Explore() {
                     alt="Reptiles Category"
                     className="w-11 h-11"
                   />
-                  <p className="inline  text-sm md:text-xl text-primary-text-green font-fancy ">
+                  <p className="inline text-[clamp(0.8rem,2.4vw,1.25rem)] leading-tight text-center px-1 text-primary-text-green font-fancy">
                     Reptiles
                   </p>
                 </div>
@@ -241,7 +302,7 @@ export default function Explore() {
                     alt="Amphibians Category"
                     className="w-11 h-11"
                   />
-                  <p className="inline  text-sm md:text-xl text-primary-text-green font-fancy ">
+                  <p className="inline text-[clamp(0.8rem,2.4vw,1.25rem)] leading-tight text-center px-1 text-primary-text-green font-fancy">
                     Amphibians
                   </p>
                 </div>
@@ -256,7 +317,7 @@ export default function Explore() {
                     alt="Aquatic Category"
                     className="w-11 h-11"
                   />
-                  <p className="inline  text-sm md:text-xl text-primary-text-green font-fancy ">
+                  <p className="inline text-[clamp(0.8rem,2.4vw,1.25rem)] leading-tight text-center px-1 text-primary-text-green font-fancy">
                     Plants and Trees
                   </p>
                 </div>
@@ -271,11 +332,10 @@ export default function Explore() {
                     alt="Insects Category"
                     className="w-11 h-11"
                   />
-                  <p className="inline  text-sm md:text-xl text-primary-text-green font-fancy ">
+                  <p className="inline text-[clamp(0.8rem,2.4vw,1.25rem)] leading-tight text-center px-1 text-primary-text-green font-fancy">
                     Insects & Invertebrates
                   </p>
                 </div>
-
                 <div
                   onClick={() => {
                     handleFetchByCategory(1000);
@@ -287,7 +347,7 @@ export default function Explore() {
                     alt="Aquatic Category"
                     className="w-11 h-11"
                   />
-                  <p className="inline  text-sm md:text-xl text-primary-text-green font-fancy ">
+                  <p className="inline text-[clamp(0.8rem,2.4vw,1.25rem)] leading-tight text-center px-1 text-primary-text-green font-fancy">
                     Aquatic Life
                   </p>
                 </div>

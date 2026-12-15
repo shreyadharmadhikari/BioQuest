@@ -49,7 +49,7 @@ export default function SpeciesCard({
 
             <div>
               {/* Fluid font size for title using clamp */}
-              <h2 className="text-green-900 text-[clamp(1.15rem,2vw,1.5rem)] font-semibold pt-1 pb-0.5 leading-snug">
+              <h2 className="text-green-900 text-[clamp(1rem,2vw,1.5rem)] font-semibold pt-1 pb-0.5 leading-snug">
                 {animal_name}
               </h2>
               {/* Fluid font size for scientific name */}

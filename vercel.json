@@ -1,0 +1,20 @@
+{
+  "rewrites": [
+    {
+      "source": "/inaturalist-api/:path*",
+      "destination": "https://api.inaturalist.org/:path*"
+    },
+    {
+      "source": "/eol-api/:path*",
+      "destination": "https://eol.org/:path*"
+    },
+    {
+      "source": "/wikiData-api/:path*",
+      "destination": "https://www.wikidata.org/:path*"
+    },
+    {
+      "source": "/wikiDataQuery-api/:path*",
+      "destination": "https://query.wikidata.org/:path*"
+    }
+  ]
+}

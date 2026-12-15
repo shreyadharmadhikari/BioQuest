@@ -40,7 +40,7 @@ export async function GetVernacularName(speciesKey) {
     if (jsonRes.vernacularName) {
       return jsonRes.vernacularName;
     } else {
-      return "not found";
+      return "species not found";
     }
   } else {
     throw new Error("Data could not be loaded");
@@ -468,5 +468,23 @@ export async function FetchTaxonInformation(taxonKey) {
     }
   } else {
     return new Error("Response could not be loaded");
+  }
+}
+
+export async function SearchSpeciesGBIF(qstring, limit, offset, nameType) {
+  const resObj = await fetch(
+    `https://api.gbif.org/v2/taxon/search/d7dddbf4-2cf0-4f39-9b2a-bb099caae36c?taxonRank=SPECIES&taxonomicStatus=ACCEPTED&searchType=STANDARD&searchContent=${nameType}&sortBy=RELEVANCE&q=${encodeURIComponent(qstring)}&limit=${limit}&offset=${offset}`,
+  );
+
+  if (resObj.ok) {
+    const jsonData = await resObj.json();
+
+    if (jsonData.results) {
+      return jsonData.results;
+    } else {
+      return new Error("No data found");
+    }
+  } else {
+    return new Error("Data could not be loaded");
   }
 }

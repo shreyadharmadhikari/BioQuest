@@ -29,18 +29,18 @@ function Journal({ speciesList, setJournalList }) {
       {speciesList.length > 0 ? (
         <>
           <div className="justify-self-start mb-auto">
-            <h1 className="text-primary-text-green font-bold text-lg sm:text-2xl lg:text-3xl pt-5 pb-2 text-center">
+            <h1 className="text-primary-text-green font-semibold text-lg sm:text-2xl lg:text-3xl pt-5 pb-2 text-center">
               Species Added to Journal
             </h1>
             <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-6 m-6">
               {speciesList.map((speciesObj) => {
                 return (
                   <div
-                    className="flex flex-col overflow-hidden justify-between bg-white border-2 border-stone-200 rounded-2xl shadow-xl"
+                    className="aspect-8/9 sm:aspect-5/6 flex flex-col overflow-hidden justify-between bg-white border-2 border-stone-200 rounded-2xl shadow-xl"
                     key={speciesObj.taxonKey}
                   >
                     <div
-                      className="w-full h-40 sm:h-48 rounded-t-xl relative"
+                      className="w-full h-[60%] sm:h-[58%] rounded-t-xl relative"
                       style={{
                         backgroundImage: `url(${speciesObj?.heroImage?.image})`,
                         backgroundSize: "cover",
@@ -60,8 +60,8 @@ function Journal({ speciesList, setJournalList }) {
                           className="size-3 md:size-5 text-red-600 stroke-red-600 "
                         >
                           <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                             d="M6 18 18 6M6 6l12 12"
                           />
                         </svg>
@@ -69,7 +69,7 @@ function Journal({ speciesList, setJournalList }) {
                     </div>
 
                     <div className="text-center px-2 py-2">
-                      <p className="text-primary-text-green text-base sm:text-lg md:text-2xl font-fancy font-semibold">
+                      <p className="text-primary-text-green/92 text-base sm:text-lg md:text-2xl font-fancy font-semibold">
                         {speciesObj?.vernacularName[0].toUpperCase() +
                           speciesObj?.vernacularName.slice(1)}
                       </p>
