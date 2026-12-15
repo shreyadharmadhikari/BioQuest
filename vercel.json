@@ -15,6 +15,10 @@
     {
       "source": "/wikiDataQuery-api/:path*",
       "destination": "https://query.wikidata.org/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
