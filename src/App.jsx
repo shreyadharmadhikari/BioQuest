@@ -7,6 +7,7 @@ import SpeciesByCategory from "./pages/CategoryPage";
 import SpeciesDetails from "./pages/SpeciesDetails";
 import SpeciesOccurrenceMap from "./pages/OccurenceMap";
 import Journal from "./pages/Journal";
+import About from "./pages/About";
 import { useState } from "react";
 
 function App() {
@@ -34,7 +35,7 @@ function App() {
             />
           }
         />
-        <Route path="about" element={<h1>About Page</h1>} />
+        <Route path="about" element={<About />} />
         <Route path="details" element={<SpeciesOccurrenceMap />} />
       </Route>
     </Routes>

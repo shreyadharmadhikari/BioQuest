@@ -1,6 +1,7 @@
 // import bioQuestCover from "../assets/bioQuest-cover.jpg"; // 1. Removed curly braces!
 
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Home() {
   const carouselImages = [
@@ -12,6 +13,21 @@ function Home() {
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(true);
+  const [searchInput, setSearchInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const navigate = useNavigate();
+
+  if (searchTerm !== "") {
+    const cleanedSearchTerm = searchTerm
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .join(" ");
+
+    if (cleanedSearchTerm) {
+      navigate(`/explore?search=${encodeURIComponent(cleanedSearchTerm)}`);
+    }
+  }
 
   // Automatic slide transition
   useEffect(() => {
@@ -50,16 +66,26 @@ function Home() {
               type="search"
               placeholder="Search species..."
               className="w-full px-4 py-3 pr-12 rounded-xl border border-primary-text-green/20 bg-white focus:outline-none focus:ring-1 focus:ring-forest-green text-sm"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key.toLowerCase() === "enter") {
+                  setSearchTerm(searchInput);
+                }
+              }}
             />
 
             {/* The Icon Positioned Absolutely on the Right */}
             <button
               type="submit"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-text-green/60 hover:text-forest-green p-1 cursor-pointer"
+              onClick={() => {
+                setSearchTerm(searchInput);
+              }}
             >
               {/* Example Search SVG Icon */}
               <svg
-                className="w-5 h-5"
+                className="w-5 h-5 stroke-2 hover:stroke-3 stroke-forest-green"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"

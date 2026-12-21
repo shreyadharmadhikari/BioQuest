@@ -1,7 +1,6 @@
 import { useParams, useLocation } from "react-router-dom";
 import {
   FetchSpeciesByKey,
-  GetImage,
   GetSpeciesProfiles,
   GetIUCNRedListCategory,
   GetSpeciesSummaryWikipedia,
@@ -11,6 +10,7 @@ import {
   FetchTaxonInformation,
 } from "../services/fetchData";
 import { useEffect, useState } from "react";
+import { fetchSpeciesImage, LICENSE_URLS } from "../services/fetchSpeciesImage";
 
 import SpeciesOccurrenceMap from "./OccurenceMap";
 
@@ -23,26 +23,9 @@ import amphibiansLogo from "../assets/amphibians_category_logo.png";
 import aquaticLogo from "../assets/aquatic_category_logo.png";
 
 import { featuredSpecies } from "../assets/species_curated_list";
+// import { fetchSpeciesImage } from "../services/getImageData";
 
-const LICENSE_URLS = {
-  cc0: "https://creativecommons.org/publicdomain/zero/1.0/",
-  "cc-by": "https://creativecommons.org/licenses/by/4.0/",
-  "cc-by-sa": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "cc-by-nd": "https://creativecommons.org/licenses/by-nd/4.0/",
-  "cc-by-nc": "https://creativecommons.org/licenses/by-nc/4.0/",
-  "cc-by-nc-sa": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-  "cc-by-nc-nd": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
-};
-
-const ALLOWED_LICENSES = [
-  "cc0",
-  "cc-by",
-  "cc-by-sa",
-  "cc-by-nd",
-  "cc-by-nc",
-  "cc-by-nc-sa",
-  "cc-by-nc-nd",
-];
+// LICENSE_URLS imported from ../services/fetchSpeciesImage.js
 
 const GBIF_HIGHER_TAXON_KEYS = {
   mammals: [
@@ -217,6 +200,8 @@ export default function SpeciesDetails({ setJournalList }) {
     if (!species) return;
     let isMounted = true;
 
+    // 1. Navigation state: Category -> Details (click)
+    // If Category already gave us a real image, use it, don't fetch again.
     const hasNavigationData =
       typeof image === "string" &&
       image !== "placeholder" &&
@@ -228,210 +213,26 @@ export default function SpeciesDetails({ setJournalList }) {
       return;
     }
 
+    // 2. Refresh / direct link / paste link in new tab:
+    // location.state is gone (null), so we MUST fetch again here.
+    // Also if Category gave us "placeholder", we fetch again too -
+    // otherwise Details would stay on placeholder even when a real photo exists.
     setImageData(null);
 
-    // FIX 1: Prefer exact taxon match, fallback to any. Try medium_url then large_url.
-    function getUsableINatPhoto(results, expectedNames) {
-      if (!Array.isArray(results)) return null;
-
-      const normalizedExpected = expectedNames
-        .map((n) => n?.trim().toLowerCase())
-        .filter(Boolean);
-
-      // Exact match first, everything else after
-      const sorted = [...results].sort((a, b) => {
-        const aName = a?.taxon?.name?.toLowerCase() || "";
-        const bName = b?.taxon?.name?.toLowerCase() || "";
-        const aMatch = normalizedExpected.includes(aName) ? 0 : 1;
-        const bMatch = normalizedExpected.includes(bName) ? 0 : 1;
-        return aMatch - bMatch;
-      });
-
-      for (let i = 0; i < Math.min(sorted.length, 10); i++) {
-        const photo = sorted[i]?.taxon?.default_photo;
-        const url = photo?.medium_url || photo?.large_url;
-        const licenseCode = photo?.license_code;
-
-        if (
-          url?.startsWith("https://") &&
-          ALLOWED_LICENSES.includes(licenseCode)
-        ) {
-          return {
-            image: url,
-            attribution: {
-              licenseCode,
-              licenseURL: LICENSE_URLS[licenseCode] || "",
-              attribution: photo.attribution_name || "Unknown",
-              source: "iNaturalist",
-              url: `https://www.inaturalist.org/photos/${photo.id}`,
-            },
-          };
-        }
-      }
-      return null;
-    }
-
-    function stripHtml(html) {
-      if (!html) return "Unknown";
-      try {
-        return new DOMParser()
-          .parseFromString(html, "text/html")
-          .body.textContent.trim();
-      } catch {
-        return html.replace(/<[^>]*>/g, "").trim() || "Unknown";
-      }
-    }
-
-    function isExcludedWikimediaTitle(title = "") {
-      const t = title.toLowerCase();
-      return (
-        t.includes("distribution") ||
-        t.includes("range map") ||
-        t.includes("range_map") ||
-        t.includes("diagram") ||
-        t.includes("skeleton") ||
-        t.includes("skull") ||
-        t.includes("fossil") ||
-        t.includes("logo") ||
-        t.includes("icon") ||
-        t.includes("chart") ||
-        t.includes("phylogeny") ||
-        t.includes("taxonomy")
-      );
-    }
-
-    function isAllowedWikimediaLicense(metadata) {
-      const name = metadata?.LicenseShortName?.value || "";
-      const url = metadata?.LicenseUrl?.value || "";
-      const combined = `${name} ${url}`.toLowerCase();
-      // Allow CC BY, CC BY-SA, CC0, Public Domain, GFDL. Block All Rights Reserved.
-      if (combined.includes("all rights reserved")) return false;
-      return (
-        combined.includes("cc by") ||
-        combined.includes("cc0") ||
-        combined.includes("public domain") ||
-        combined.includes("publicdomain") ||
-        combined.includes("gfdl")
-      );
-    }
-
-    // FIX 2 + 3: Use generator=search (keeps relevance order), filter to real photos only
-    async function getWikimediaImage(searchTerm) {
-      const searchParams = new URLSearchParams({
-        action: "query",
-        format: "json",
-        origin: "*",
-        generator: "search",
-        gsrsearch: `filetype:bitmap ${searchTerm}`,
-        gsrnamespace: "6",
-        gsrlimit: "20",
-        prop: "imageinfo",
-        iiprop: "url|size|mime|extmetadata",
-        iiurlwidth: "1200",
-      });
-
-      const response = await fetch(
-        `https://commons.wikimedia.org/w/api.php?${searchParams}`,
-      );
-      if (!response.ok) throw new Error("Wikimedia search failed");
-
-      const data = await response.json();
-      const pages = Object.values(data.query?.pages || {});
-
-      // Generator search gives us `index` = relevance. Sort by it.
-      pages.sort((a, b) => (a.index ?? 999) - (b.index ?? 999));
-
-      // Two passes: first prefer landscape photos good for 4/3 hero, then any photo
-      for (const preferLandscape of [true, false]) {
-        for (const page of pages) {
-          if (isExcludedWikimediaTitle(page.title)) continue;
-
-          const info = page.imageinfo?.[0];
-          const metadata = info?.extmetadata;
-          if (!info || !metadata) continue;
-          if (!["image/jpeg", "image/png", "image/webp"].includes(info.mime))
-            continue;
-          if (!info.thumburl?.startsWith("https://")) continue;
-          if (!isAllowedWikimediaLicense(metadata)) continue;
-
-          // Skip tiny images
-          if ((info.width || 0) < 800 || (info.height || 0) < 500) continue;
-          // Hero is 4/3, so very tall portraits will be cropped too much
-          if (preferLandscape && info.width < info.height * 0.9) continue;
-
-          const licenseName = metadata.LicenseShortName?.value || "Unknown";
-          const licenseURL = metadata.LicenseUrl?.value || "";
-
-          return {
-            image: info.thumburl,
-            attribution: {
-              licenseCode: licenseName,
-              licenseURL,
-              attribution: stripHtml(metadata.Artist?.value) || "Unknown",
-              source: "Wikimedia Commons",
-              url: info.descriptionurl,
-            },
-          };
-        }
-      }
-      return null;
-    }
-
-    async function fetchSpeciesImage() {
-      const searchTerms = [
+    async function loadImage() {
+      // placeholder_img here is the CATEGORY placeholder (mammalsLogo / birdsLogo / ...)
+      // NOT the generic placeholder. fetchSpeciesImage will return this
+      // category placeholder if iNaturalist + Wikimedia both have nothing,
+      // so Details never falls back to generic placeholder.
+      const result = await fetchSpeciesImage(
         species.canonicalName,
         species.vernacularName,
-      ].filter(
-        (name, index, array) =>
-          name &&
-          array.findIndex(
-            (item) => item.trim().toLowerCase() === name.trim().toLowerCase(),
-          ) === index,
+        placeholder_img,
       );
-
-      // 1. iNaturalist — canonical first, then vernacular
-      for (const term of searchTerms) {
-        try {
-          const response = await GetImage(term);
-          const result = getUsableINatPhoto(response?.results, searchTerms);
-          if (result) {
-            if (isMounted) setImageData(result);
-            return;
-          }
-        } catch (e) {
-          // keep going to next term / fallback
-        }
-      }
-
-      // 2. Wikimedia Commons — canonical first, then vernacular
-      // Canonical is much safer here: "Panthera tigris" vs "Tiger"
-      for (const term of searchTerms) {
-        try {
-          const result = await getWikimediaImage(term);
-          if (result) {
-            if (isMounted) setImageData(result);
-            return;
-          }
-        } catch (e) {
-          // keep going to next term / placeholder
-        }
-      }
-
-      // 3. Placeholder — only if both sources really have nothing
-      if (isMounted)
-        setImageData({
-          image: placeholder_img,
-          attribution: {
-            licenseCode: "N/A",
-            licenseURL: "",
-            attribution: "BioQuest",
-            source: "BioQuest",
-            url: "",
-          },
-        });
+      if (isMounted) setImageData(result);
     }
 
-    fetchSpeciesImage();
+    loadImage();
 
     return () => {
       isMounted = false;

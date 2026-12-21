@@ -49,7 +49,7 @@ export async function GetVernacularName(speciesKey) {
 
 export async function GetImage(canonical_name) {
   let imageData = await fetch(
-    `/inaturalist-api/v1/observations?taxon_name=${encodeURIComponent(canonical_name)}&photos=true&per_page=5`,
+    `https://api.inaturalist.org/v1/observations?taxon_name=${encodeURIComponent(canonical_name)}&photos=true&per_page=5`,
   );
 
   if (imageData.ok) {
@@ -123,7 +123,7 @@ export async function GetSpeciesDescriptions(usageKey) {
 
 export async function GetEOLSpeciesDescription(scientific_name, signalObj) {
   const search_API_Res = await fetch(
-    `/eol-api/api/search/1.0.json?q=${encodeURIComponent(scientific_name)}&page=1`,
+    `https://eol.org/api/search/1.0.json?q=${encodeURIComponent(scientific_name)}&page=1`,
     signalObj,
   );
 
@@ -162,7 +162,7 @@ export async function GetEOLSpeciesDescription(scientific_name, signalObj) {
         }
 
         const briefSummaryRes = await fetch(
-          `/eol-api/api/pages/${pageID}/brief_summary.json`,
+          `https://eol.org/api/pages/${pageID}/brief_summary.json`,
           signalObj,
         );
 
@@ -227,7 +227,7 @@ export async function GetSpeciesSummaryWikipedia(species_name, signalObj) {
 
 export async function FetchWikidataAttributes(scientificName, commonName) {
   const qRes = await fetch(
-    `/wikiData-api/w/api.php?action=wbsearchentities&search=${encodeURIComponent(scientificName)}&language=en&uselang=en&type=item&format=json`,
+    `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(scientificName)}&language=en&uselang=en&type=item&format=json`,
   );
 
   if (qRes.ok) {
@@ -331,8 +331,8 @@ WHERE {
   });
 
   const [response1, response2] = await Promise.allSettled([
-    fetch(`/wikiDataQuery-api/sparql?${searchParams1}`),
-    fetch(`/wikiDataQuery-api/sparql?${searchParams2}`),
+    fetch(`https://query.wikidata.org/sparql?${searchParams1}`),
+    fetch(`https://query.wikidata.org/sparql?${searchParams2}`),
   ]);
 
   let data1 = null;
@@ -473,7 +473,7 @@ export async function FetchTaxonInformation(taxonKey) {
 
 export async function SearchSpeciesGBIF(qstring, limit, offset, nameType) {
   const resObj = await fetch(
-    `https://api.gbif.org/v2/taxon/search/d7dddbf4-2cf0-4f39-9b2a-bb099caae36c?taxonRank=SPECIES&taxonomicStatus=ACCEPTED&searchType=STANDARD&searchContent=${nameType}&sortBy=RELEVANCE&q=${encodeURIComponent(qstring)}&limit=${limit}&offset=${offset}`,
+    `https://api.gbif.org/v2/taxon/search/d7dddbf4-2cf0-4f39-9b2a-bb099caae36c?&taxonomicStatus=ACCEPTED&searchType=STANDARD&searchContent=${nameType}&sortBy=RELEVANCE&q=${encodeURIComponent(qstring)}&limit=${limit}&offset=${offset}`,
   );
 
   if (resObj.ok) {

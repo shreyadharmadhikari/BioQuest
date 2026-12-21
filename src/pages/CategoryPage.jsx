@@ -1,7 +1,11 @@
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import SpeciesCard from "./SpeciesCard";
-import { GetImage, FetchByTaxonGroup } from "../services/fetchData";
+import { FetchByTaxonGroup } from "../services/fetchData";
+import {
+  fetchSpeciesImagesBatch,
+  LICENSE_URLS,
+} from "../services/fetchSpeciesImage";
 import placeholderImage from "../assets/placeholder_img.png";
 
 const GBIF_HIGHER_TAXON_KEYS = {
@@ -103,26 +107,8 @@ const PLACEHOLDER = {
   },
 };
 
-const LICENSE_URLS = {
-  cc0: "https://creativecommons.org/publicdomain/zero/1.0/",
-  "cc-by": "https://creativecommons.org/licenses/by/4.0/",
-  "cc-by-sa": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "cc-by-nd": "https://creativecommons.org/licenses/by-nd/4.0/",
-  "cc-by-nc": "https://creativecommons.org/licenses/by-nc/4.0/",
-  "cc-by-nc-sa": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-  "cc-by-nc-nd": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
-};
-
-const ALLOWED_LICENSES = [
-  "cc0",
-  "cc-by",
-  "cc-by-sa",
-  "cc-by-nd",
-  "cc-by-nc",
-  "cc-by-nc-sa",
-  "cc-by-nc-nd",
-  null,
-];
+// LICENSE_URLS + ALLOWED_LICENSES now live in ../services/fetchSpeciesImage.js
+// (kept null in there so Birds grid does not go empty)
 
 export default function SpeciesByCategory() {
   const { category: speciesClass } = useParams();
@@ -140,7 +126,7 @@ export default function SpeciesByCategory() {
 
   // if (imagesData) console.log(imagesData[0]);
 
-  const imageCacheRef = useRef(new Map());
+  // Image cache now lives in ../services/fetchSpeciesImage.js (shared across pages)
 
   // Derive English vernacular names only when speciesArr changes.
   const vernacularNames = useMemo(() => {
@@ -219,6 +205,9 @@ export default function SpeciesByCategory() {
   }, [activePage, startingPageNum, categoryInfo]);
 
   // Fetch images independently after GBIF species data is available.
+  // Now uses ONE reusable helper - fetchSpeciesImagesBatch
+  // Old GetUsableINatPhoto + FetchSpeciesImage + FetchImages worker logic
+  // moved to ../services/fetchSpeciesImage.js
   useEffect(() => {
     if (!speciesArr.length) return;
 
@@ -226,104 +215,23 @@ export default function SpeciesByCategory() {
 
     setImagesData(speciesArr.map(() => PLACEHOLDER));
 
-    function GetUsableINatPhoto(results) {
-      if (!Array.isArray(results)) return null;
+    const items = speciesArr.map((species, index) => ({
+      canonicalName: species.canonicalName,
+      commonName: vernacularNames[index],
+    }));
 
-      for (let count = 0; count < Math.min(results.length, 5); count++) {
-        const photo = results[count]?.taxon?.default_photo;
-        const licenseCode = photo?.license_code;
-
-        if (
-          photo?.medium_url?.startsWith("https://") &&
-          ALLOWED_LICENSES.includes(licenseCode)
-        ) {
-          return {
-            image: photo.medium_url,
-            attribution: {
-              licenseCode,
-              licenseURL: LICENSE_URLS[licenseCode] || "",
-              attribution: photo.attribution_name || "Unknown",
-              source: "iNaturalist",
-              url: `https://www.inaturalist.org/photos/${photo.id}`,
-            },
-          };
-        }
-      }
-
-      return null;
-    }
-
-    async function FetchSpeciesImage(species, index) {
-      const canonicalName = species.canonicalName;
-      const commonName = vernacularNames[index];
-
-      const cacheKey = canonicalName?.trim().toLowerCase();
-
-      // Return cached results when available.
-      if (cacheKey && imageCacheRef.current.has(cacheKey)) {
-        return imageCacheRef.current.get(cacheKey);
-      }
-
-      let image = null;
-
-      // First: search using the scientific name.
-      try {
-        const response = await GetImage(canonicalName);
-        image = GetUsableINatPhoto(response?.results);
-      } catch (error) {
-        console.warn(`Scientific-name search failed: ${canonicalName}`, error);
-      }
-
-      // Second: search using the English common name.
-      if (
-        !image &&
-        commonName &&
-        commonName.trim().toLowerCase() !== cacheKey
-      ) {
-        try {
-          const response = await GetImage(commonName);
-          image = GetUsableINatPhoto(response?.results);
-        } catch (error) {
-          console.warn(`Common-name search failed: ${commonName}`, error);
-        }
-      }
-
-      const finalImage = image || PLACEHOLDER;
-
-      if (cacheKey) {
-        imageCacheRef.current.set(cacheKey, finalImage);
-      }
-
-      return finalImage;
-    }
-
-    async function FetchImages() {
-      let nextIndex = 0;
-
-      async function worker() {
-        while (isMounted) {
-          const index = nextIndex++;
-
-          if (index >= speciesArr.length) return;
-
-          const image = await FetchSpeciesImage(speciesArr[index], index);
-
-          if (!isMounted) return;
-
-          setImagesData((previousImages) => {
-            const updatedImages = [...previousImages];
-            updatedImages[index] = image;
-            return updatedImages;
-          });
-        }
-      }
-
-      const concurrency = Math.min(8, speciesArr.length);
-
-      await Promise.all(Array.from({ length: concurrency }, () => worker()));
-    }
-
-    FetchImages();
+    fetchSpeciesImagesBatch(
+      items,
+      (index, result) => {
+        if (!isMounted) return;
+        setImagesData((previousImages) => {
+          const updatedImages = [...previousImages];
+          updatedImages[index] = result;
+          return updatedImages;
+        });
+      },
+      placeholderImage,
+    );
 
     return () => {
       isMounted = false;

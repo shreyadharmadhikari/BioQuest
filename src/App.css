@@ -4,6 +4,31 @@ body {
   line-height: 1.6;
 }
 
+input#search-species,
+input#search-species:hover,
+input#search-species:focus,
+input#search-species:active {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+  /* color: #f8ffb428; */
+}
+
+input#search-species:-webkit-autofill,
+input#search-species:-webkit-autofill:hover,
+input#search-species:-webkit-autofill:focus,
+input#search-species:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #18181b !important;
+  caret-color: #18181b !important;
+  transition: background-color 9999s ease-in-out 0s !important;
+}
+
+input#search-species::selection {
+  background-color: #dcfce7 !important;
+  color: #18181b !important;
+}
+
 @media (max-width: 640px) {
   body {
     font-size: 13px;

@@ -19,7 +19,7 @@ export default function SpeciesCard({
 
   const animal_name = Capitalize(common_name);
 
-  if (!speciesObj) {
+  if (!speciesObj || speciesObj === "not found") {
     return <></>;
   } else {
     return (
