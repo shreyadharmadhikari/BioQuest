@@ -112,13 +112,6 @@ async function fetchGlobalDensityValues(taxonKey, signal) {
     }
   }
 
-  console.log(
-    "Global GBIF hexagons:",
-    values.length,
-    "Occurrence counts:",
-    values,
-  );
-
   return values;
 }
 

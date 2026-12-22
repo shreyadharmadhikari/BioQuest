@@ -76,7 +76,7 @@ export default function SpeciesDetails({ setJournalList }) {
   const [toastMsg, setToastMsg] = useState("");
   const [showToast, setShowToast] = useState(false);
 
-  console.log(showToast);
+  // console.log(showToast);
 
   const keyClassNames = Object.keys(GBIF_HIGHER_TAXON_KEYS);
   let featuredSpec = {};

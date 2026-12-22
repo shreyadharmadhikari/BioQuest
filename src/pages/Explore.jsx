@@ -146,7 +146,7 @@ export default function Explore() {
     }
   }, [speciesData]);
 
-  console.log(searchTerm);
+  // console.log(searchTerm);
 
   {
     if (

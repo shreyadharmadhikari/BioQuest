@@ -14,7 +14,7 @@ function SearchSpecies({ searchQueryString }) {
   const [cardsCount, setCardsCount] = useState(8);
   // const [loadOffset, setLoadOffset] = useState(0);
 
-  console.log(searchResults);
+  // console.log(searchResults);
 
   // Effect for API calls for Search term and get search results
   useEffect(() => {
@@ -27,7 +27,7 @@ function SearchSpecies({ searchQueryString }) {
       let speciesList1 = [];
       let speciesList2 = [];
 
-      console.log(res2.value);
+      // console.log(res2.value);
 
       if (res1.status === "fulfilled") {
         speciesList1 = res1.value;
@@ -228,7 +228,7 @@ function SearchSpecies({ searchQueryString }) {
         }
       });
 
-      console.log(reorderedSearchResults);
+      // console.log(reorderedSearchResults);
 
       let finalFilteredAndReorderedArr =
         reorderedSearchResults.concat(remainingSpecies);
@@ -247,7 +247,7 @@ function SearchSpecies({ searchQueryString }) {
 
       uniqueTaxonIDsFilteredSorted = uniqueTaxonIDsFilteredSorted.slice(0, 56);
 
-      console.log(finalFilteredAndReorderedArr);
+      // console.log(finalFilteredAndReorderedArr);
 
       if (finalFilteredAndReorderedArr.length < 8) {
         setCardsCount(finalFilteredAndReorderedArr.length);
@@ -319,8 +319,8 @@ function SearchSpecies({ searchQueryString }) {
     const controller = new AbortController();
 
     if (filteredFlag) {
-      console.log("called...");
-      console.log(searchResults);
+      // console.log("called...");
+      // console.log(searchResults);
       getSpeciesImages();
       GetSpeciesByKey(controller);
     }
@@ -332,9 +332,9 @@ function SearchSpecies({ searchQueryString }) {
     };
   }, [filteredOrderedArr]);
 
-  console.log(searchResults);
-  console.log(speciesObjArr);
-  console.log(searchImagesArr);
+  // console.log(searchResults);
+  // console.log(speciesObjArr);
+  // console.log(searchImagesArr);
 
   if (searchResults === "not-found") {
     return (
