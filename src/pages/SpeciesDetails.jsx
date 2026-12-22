@@ -569,7 +569,13 @@ export default function SpeciesDetails({ setJournalList }) {
           type="button"
           className="sm:hidden mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-primary-text-green px-6 py-3 text-sm font-medium text-white cursor-pointer"
         >
-          <span className="text-base leading-none">+</span> Add to My Journal
+          <span
+            className="text-base leading-none"
+            onClick={() => AddToJournal()}
+          >
+            +
+          </span>{" "}
+          Add to My Journal
         </button>
         {/* BODY */}
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px] items-start">
