@@ -19,6 +19,13 @@ export default function SpeciesCard({
 
   const animal_name = Capitalize(common_name);
 
+  console.log({
+    image,
+    imgAttribution,
+    imageIsString: typeof image === "string",
+    attributionType: typeof imgAttribution,
+  });
+
   if (!speciesObj || speciesObj === "not found") {
     return <></>;
   } else {
@@ -123,8 +130,7 @@ export default function SpeciesCard({
                   state: {
                     image:
                       typeof image === "string" &&
-                      (image.startsWith("https") ||
-                        image.includes("featuredSpecies_images"))
+                      (image.startsWith("https") || image.includes("assets"))
                         ? image
                         : "placeholder",
 
